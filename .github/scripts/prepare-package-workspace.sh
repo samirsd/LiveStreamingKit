@@ -20,13 +20,13 @@ git -C "${GITHUB_WORKSPACE}" archive HEAD | tar -x -C "${repo_root}"
   echo "CI_CACHE_PATH=${run_root}/.swiftpm-cache"
   echo "CI_CONFIG_PATH=${run_root}/.swiftpm-config"
   echo "CI_SECURITY_PATH=${run_root}/.swiftpm-security"
-  # Reuse the runner's established SSH access without Keychain UI or global
-  # Git configuration changes. Package manifests retain their HTTPS URLs.
+  # Fetch over HTTPS with the runner's existing GitHub CLI login, without
+  # Keychain UI or global Git configuration changes. Inherited helpers are reset
+  # so only the GitHub CLI helper answers for github.com.
   echo "GIT_CONFIG_COUNT=2"
-  echo "GIT_CONFIG_KEY_0=url.git@github.com:.insteadOf"
-  echo "GIT_CONFIG_VALUE_0=https://github.com/"
-  echo "GIT_CONFIG_KEY_1=credential.helper"
-  echo "GIT_CONFIG_VALUE_1="
+  echo "GIT_CONFIG_KEY_0=credential.helper"
+  echo "GIT_CONFIG_VALUE_0="
+  echo "GIT_CONFIG_KEY_1=credential.https://github.com.helper"
+  echo "GIT_CONFIG_VALUE_1=!$(command -v gh) auth git-credential"
   echo "GIT_TERMINAL_PROMPT=0"
-  echo "GIT_SSH_COMMAND=ssh -o BatchMode=yes -o ConnectTimeout=15 -o ConnectionAttempts=1 -o ServerAliveInterval=30 -o ServerAliveCountMax=3"
 } >> "${GITHUB_ENV}"
